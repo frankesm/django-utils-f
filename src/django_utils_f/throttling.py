@@ -1,5 +1,5 @@
 from django.core.exceptions import ImproperlyConfigured
-from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle
+from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
 
 
 class ByOperationThrottle(SimpleRateThrottle):
@@ -60,4 +60,8 @@ class ByOperationThrottle(SimpleRateThrottle):
 
 
 class ByOperationAnonThrottle(ByOperationThrottle, AnonRateThrottle):
+    pass
+
+
+class ByOperationUserThrottle(ByOperationThrottle, UserRateThrottle):
     pass

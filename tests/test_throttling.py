@@ -64,6 +64,35 @@ class ByOperationThrottleTests(TestCase):
         self.assertTrue(self.throttle.allow_request(self.request, view))
         self.assertFalse(self.throttle.allow_request(self.request, view))
 
+    def test_user_throttle_separates_users_and_operations(self):
+        from django_utils_f.throttling import ByOperationUserThrottle
+
+        throttle = ByOperationUserThrottle()
+        throttle.cache = self.throttle.cache
+        throttle.timer = self.throttle.timer
+        view = SimpleNamespace(action="list", throttle_scopes={
+            "list": "1/m", "retrieve": "1/m",
+        })
+        self.request.user = SimpleNamespace(is_authenticated=True, pk=1)
+        self.assertTrue(throttle.allow_request(self.request, view))
+        self.assertFalse(throttle.allow_request(self.request, view))
+        self.request.user.pk = 2
+        self.assertTrue(throttle.allow_request(self.request, view))
+        view.action = "retrieve"
+        self.assertTrue(throttle.allow_request(self.request, view))
+
+    def test_user_throttle_uses_ip_for_anonymous_requests(self):
+        from django_utils_f.throttling import ByOperationUserThrottle
+
+        throttle = ByOperationUserThrottle()
+        throttle.cache = self.throttle.cache
+        throttle.timer = self.throttle.timer
+        view = SimpleNamespace(throttle_scopes={"read": "1/m"})
+        self.assertTrue(throttle.allow_request(self.request, view))
+        self.assertFalse(throttle.allow_request(self.request, view))
+        self.request.META["REMOTE_ADDR"] = "192.0.2.2"
+        self.assertTrue(throttle.allow_request(self.request, view))
+
     def test_missing_mapping_is_a_configuration_error(self):
         with self.assertRaisesRegex(ImproperlyConfigured, "Missing throttle_scopes"):
             self.throttle.allow_request(self.request, SimpleNamespace())

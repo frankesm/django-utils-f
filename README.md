@@ -201,7 +201,7 @@ permissions. If the selected rule is missing or `None`, the mixin reads
 `REST_FRAMEWORK` settings dictionary and use permission classes, not dotted
 strings, for this fallback. If the key is absent, it uses `IsAuthenticated`.
 
-## Rate-limit anonymous requests by operation
+## Rate-limit requests by operation
 
 Set `throttle_classes = [ByOperationAnonThrottle]` on a view or viewset,
 importing it from `django_utils_f.throttling`. Set its `throttle_scopes`
@@ -212,6 +212,10 @@ If the view has an `action` attribute, its value selects the operation.
 Otherwise, GET, HEAD, and OPTIONS use `read`, and the other methods use
 `write`. Operations without a rate and authenticated requests are not
 limited by this class. The dictionary itself is required.
+
+Use `throttle_classes = [ByOperationUserThrottle]` with the same
+`throttle_scopes` configuration to limit requests by user ID when
+authenticated and by IP address otherwise.
 
 `ByOperationThrottle` is the reusable base. A concrete subclass must
 provide `get_cache_key()` to limit requests for a configured operation.
