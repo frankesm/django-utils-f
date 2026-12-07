@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-utils-f"
+version = "0.1.0"
+description = "Reusable utilities for Django projects."
+readme = "README.md"
+dependencies = [
+    "djangorestframework",
+    "django-restql",
+    "django-simple-history>=3.7,<4",
+    "drf-spectacular",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
