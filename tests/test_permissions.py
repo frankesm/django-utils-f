@@ -60,3 +60,17 @@ class ByOperationPermissionTests(TestCase):
     def test_debug_returns_no_permissions(self):
         self.view.action = "publish"
         self.assertEqual(self.select("POST"), [])
+
+    @override_settings(DEBUG=False, REST_FRAMEWORK={
+        "DEFAULT_PERMISSION_CLASSES": [
+            "rest_framework.permissions.IsAuthenticated", IsAdminUser,
+        ],
+    })
+    def test_fallback_resolves_dotted_paths_and_keeps_classes(self):
+        self.view.permission_classes = {}
+        self.assertEqual(self.select("GET"), [IsAuthenticated, IsAdminUser])
+
+    @override_settings(DEBUG=False, REST_FRAMEWORK={"DEFAULT_PERMISSION_CLASSES": []})
+    def test_fallback_preserves_explicit_empty_defaults(self):
+        self.view.permission_classes = {}
+        self.assertEqual(self.select("GET"), [])

@@ -197,9 +197,9 @@ class ProductViewSet(ByOperationPermissionMixin, ModelViewSet):
 A matching viewset action takes priority. Otherwise, GET, HEAD and OPTIONS
 use `read`; other methods use `write`. An empty list explicitly selects no
 permissions. If the selected rule is missing or `None`, the mixin reads
-`REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"]` directly. Define the
-`REST_FRAMEWORK` settings dictionary and use permission classes, not dotted
-strings, for this fallback. If the key is absent, it uses `IsAuthenticated`.
+`REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"]`. This fallback accepts
+permission classes and dotted import paths. If the key is absent, it uses
+`IsAuthenticated`; an explicitly empty default list selects no permissions.
 
 ## Rate-limit requests by operation
 

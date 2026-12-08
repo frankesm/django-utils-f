@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.utils.module_loading import import_string
 from rest_framework.permissions import IsAuthenticated
 
 
@@ -22,8 +23,12 @@ class ByOperationPermissionMixin:
             permission_list = old.get("write")
 
         if permission_list is None and not getattr(settings, "DEBUG"):
-            permission_list = getattr(settings, "REST_FRAMEWORK").get(
+            permission_list = getattr(settings, "REST_FRAMEWORK", {}).get(
                 "DEFAULT_PERMISSION_CLASSES", [IsAuthenticated]
             )
+            permission_list = [
+                import_string(permission) if isinstance(permission, str) else permission
+                for permission in permission_list
+            ]
 
         return [permission() for permission in permission_list]
